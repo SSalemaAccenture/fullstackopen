@@ -1,7 +1,6 @@
 import { useState } from 'react'
+import Button from './Button'
 import Statistics from './Statistics'
-
-const Button = ({ onClick, text }) => <button onClick={onClick}>{text}</button>
 
 const App = () => {
   const [good, setGood] = useState(0)
