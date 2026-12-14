@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Filter from './Filter'
 import PersonForm from './PersonForm'
 import Persons from './Persons'
+import personService from './services/persons'
 
 const App = () => {
   const [persons, setPersons] = useState([])
@@ -10,11 +11,8 @@ const App = () => {
   const [filter, setFilter] = useState('')
 
   useEffect(() => {
-    fetch('http://localhost:3001/persons')
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json()
-      })
+    personService
+      .getAll()
       .then((initialPersons) => setPersons(initialPersons))
       .catch((error) => console.error('Failed to fetch persons:', error))
   }, [])
@@ -32,15 +30,17 @@ const App = () => {
       return
     }
 
-    setPersons(
-      persons.concat({
-        name: newName,
-        number: newNumber,
-        id: persons.length + 1
+    personService
+      .create({ name: newName, number: newNumber })
+      .then((createdPerson) => {
+        setPersons(persons.concat(createdPerson))
+        setNewName('')
+        setNewNumber('')
       })
-    )
-    setNewName('')
-    setNewNumber('')
+      .catch((error) => {
+        console.error('Failed to add person:', error)
+        alert(`Could not add ${newName}, please try again`)
+      })
   }
 
   const personsToShow = persons.filter((person) =>
