@@ -1,18 +1,23 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Filter from './Filter'
 import PersonForm from './PersonForm'
 import Persons from './Persons'
 
 const App = () => {
-  const [persons, setPersons] = useState([
-    { name: 'Jean Dupont', number: '0600000001', id: 1 },
-    { name: 'Marie Curie', number: '0600000002', id: 2 },
-    { name: 'Louis Pasteur', number: '0600000003', id: 3 },
-    { name: 'Victor Hugo', number: '0600000004', id: 4 }
-  ])
+  const [persons, setPersons] = useState([])
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
+
+  useEffect(() => {
+    fetch('http://localhost:3001/persons')
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return response.json()
+      })
+      .then((initialPersons) => setPersons(initialPersons))
+      .catch((error) => console.error('Failed to fetch persons:', error))
+  }, [])
 
   const addPerson = (event) => {
     event.preventDefault()

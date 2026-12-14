@@ -1,0 +1,24 @@
+{
+  "persons": [
+    {
+      "name": "Jean Dupont",
+      "number": "0600000001",
+      "id": "1"
+    },
+    {
+      "name": "Marie Curie",
+      "number": "0600000002",
+      "id": "2"
+    },
+    {
+      "name": "Louis Pasteur",
+      "number": "0600000003",
+      "id": "3"
+    },
+    {
+      "name": "Victor Hugo",
+      "number": "0600000004",
+      "id": "4"
+    }
+  ]
+}
