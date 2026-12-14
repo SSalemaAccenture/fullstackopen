@@ -1,7 +1,17 @@
 const Statistics = ({ good, neutral, bad }) => {
   const all = good + neutral + bad
-  const average = all === 0 ? 0 : Math.round(((good - bad) / all) * 10) / 10
-  const positive = all === 0 ? 0 : Math.round((good / all) * 1000) / 10
+
+  if (all === 0) {
+    return (
+      <div>
+        <h1>stats:</h1>
+        <div>No feedback yet!</div>
+      </div>
+    )
+  }
+
+  const average = Math.round(((good - bad) / all) * 10) / 10
+  const positive = Math.round((good / all) * 1000) / 10
 
   return (
     <div>
