@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Filter from './Filter'
+import Notification from './Notification'
 import PersonForm from './PersonForm'
 import Persons from './Persons'
 import personService from './services/persons'
@@ -9,6 +10,8 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
+  const [notification, setNotification] = useState(null)
+  const notificationTimeout = useRef(null)
 
   useEffect(() => {
     personService
@@ -16,6 +19,12 @@ const App = () => {
       .then((initialPersons) => setPersons(initialPersons))
       .catch((error) => console.error('Failed to fetch persons:', error))
   }, [])
+
+  const notify = (message, type = 'success') => {
+    clearTimeout(notificationTimeout.current)
+    setNotification({ message, type })
+    notificationTimeout.current = setTimeout(() => setNotification(null), 5000)
+  }
 
   const addPerson = (event) => {
     event.preventDefault()
@@ -25,12 +34,12 @@ const App = () => {
     const existingPerson = persons.find((person) => person.name === name)
 
     if (existingPerson && existingPerson.number === number) {
-      alert(`${name} is already in the phonebook!`)
+      notify(`${name} is already in the phonebook!`, 'error')
       return
     }
 
     if (persons.some((person) => person.number === number)) {
-      alert(`${number} is already in the phonebook!`)
+      notify(`${number} is already in the phonebook!`, 'error')
       return
     }
 
@@ -53,10 +62,11 @@ const App = () => {
           )
           setNewName('')
           setNewNumber('')
+          notify(`Updated the number of ${updatedPerson.name}`)
         })
         .catch((error) => {
           console.error('Failed to update person:', error)
-          alert(`Could not update ${name}, please try again`)
+          notify(`Could not update ${name}, please try again`, 'error')
         })
       return
     }
@@ -67,10 +77,11 @@ const App = () => {
         setPersons(persons.concat(createdPerson))
         setNewName('')
         setNewNumber('')
+        notify(`Added ${createdPerson.name}`)
       })
       .catch((error) => {
         console.error('Failed to add person:', error)
-        alert(`Could not add ${name}, please try again`)
+        notify(`Could not add ${name}, please try again`, 'error')
       })
   }
 
@@ -84,7 +95,7 @@ const App = () => {
       .then(() => setPersons(persons.filter((p) => p.id !== person.id)))
       .catch((error) => {
         console.error('Failed to delete person:', error)
-        alert(`Could not delete ${person.name}, please try again`)
+        notify(`Could not delete ${person.name}, please try again`, 'error')
       })
   }
 
@@ -95,6 +106,8 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+
+      <Notification notification={notification} />
 
       <Filter
         value={filter}
