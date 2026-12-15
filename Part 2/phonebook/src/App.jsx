@@ -26,6 +26,14 @@ const App = () => {
     notificationTimeout.current = setTimeout(() => setNotification(null), 5000)
   }
 
+  const handleRemovedPerson = (person) => {
+    setPersons((current) => current.filter((p) => p.id !== person.id))
+    notify(
+      `Information of ${person.name} has already been removed from server`,
+      'error'
+    )
+  }
+
   const addPerson = (event) => {
     event.preventDefault()
 
@@ -65,6 +73,10 @@ const App = () => {
           notify(`Updated the number of ${updatedPerson.name}`)
         })
         .catch((error) => {
+          if (error.response?.status === 404) {
+            handleRemovedPerson(existingPerson)
+            return
+          }
           console.error('Failed to update person:', error)
           notify(`Could not update ${name}, please try again`, 'error')
         })
@@ -94,6 +106,10 @@ const App = () => {
       .remove(person.id)
       .then(() => setPersons(persons.filter((p) => p.id !== person.id)))
       .catch((error) => {
+        if (error.response?.status === 404) {
+          handleRemovedPerson(person)
+          return
+        }
         console.error('Failed to delete person:', error)
         notify(`Could not delete ${person.name}, please try again`, 'error')
       })
