@@ -43,6 +43,20 @@ const App = () => {
       })
   }
 
+  const deletePerson = (person) => {
+    if (!window.confirm(`Delete ${person.name} ?`)) {
+      return
+    }
+
+    personService
+      .remove(person.id)
+      .then(() => setPersons(persons.filter((p) => p.id !== person.id)))
+      .catch((error) => {
+        console.error('Failed to delete person:', error)
+        alert(`Could not delete ${person.name}, please try again`)
+      })
+  }
+
   const personsToShow = persons.filter((person) =>
     person.name.toLowerCase().includes(filter.toLowerCase())
   )
@@ -68,7 +82,7 @@ const App = () => {
 
       <h3>Numbers</h3>
 
-      <Persons persons={personsToShow} />
+      <Persons persons={personsToShow} onDelete={deletePerson} />
     </div>
   )
 }
